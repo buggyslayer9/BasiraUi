@@ -1,0 +1,7 @@
+{
+  "name": "@basiraui/charts",
+  "version": "0.1.0",
+  "description": "Extended chart components for BasiraUI apps",
+  "types": "./index.d.ts",
+  "license": "MIT"
+}

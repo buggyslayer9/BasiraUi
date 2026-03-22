@@ -1,0 +1,7 @@
+{
+  "name": "@basiraui/printer",
+  "version": "0.1.0",
+  "description": "Print support for BasiraUI apps",
+  "types": "./index.d.ts",
+  "license": "MIT"
+}

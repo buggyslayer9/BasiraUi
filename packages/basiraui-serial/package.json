@@ -1,0 +1,7 @@
+{
+  "name": "@basiraui/serial",
+  "version": "0.1.0",
+  "description": "Serial port communication for BasiraUI apps",
+  "types": "./index.d.ts",
+  "license": "MIT"
+}

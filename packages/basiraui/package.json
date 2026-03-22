@@ -1,0 +1,36 @@
+{
+  "name": "basiraui",
+  "version": "0.1.0",
+  "description": "BasiraUI — A fast, cross-platform desktop UI framework for Python, JavaScript, C, and Rust",
+  "types": "./index.d.ts",
+  "main": "./index.js",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./fs": { "types": "./fs.d.ts" },
+    "./path": { "types": "./path.d.ts" },
+    "./os": { "types": "./os.d.ts" },
+    "./window": { "types": "./window.d.ts" },
+    "./dialog": { "types": "./dialog.d.ts" },
+    "./clipboard": { "types": "./clipboard.d.ts" },
+    "./shell": { "types": "./shell.d.ts" },
+    "./notification": { "types": "./notification.d.ts" },
+    "./tray": { "types": "./tray.d.ts" },
+    "./updater": { "types": "./updater.d.ts" },
+    "./store": { "types": "./store.d.ts" },
+    "./http": { "types": "./http.d.ts" },
+    "./crypto": { "types": "./crypto.d.ts" },
+    "./log": { "types": "./log.d.ts" },
+    "./process": { "types": "./process.d.ts" },
+    "./screen": { "types": "./screen.d.ts" },
+    "./hotkey": { "types": "./hotkey.d.ts" },
+    "./drag": { "types": "./drag.d.ts" },
+    "./router": { "types": "./router.d.ts" }
+  },
+  "files": ["*.d.ts", "*.js"],
+  "keywords": ["basiraui", "desktop", "ui", "framework", "react", "tailwindcss"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/basiraui/basiraui"
+  }
+}

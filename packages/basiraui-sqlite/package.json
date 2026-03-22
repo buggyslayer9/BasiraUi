@@ -1,0 +1,7 @@
+{
+  "name": "@basiraui/sqlite",
+  "version": "0.1.0",
+  "description": "SQLite integration for BasiraUI apps",
+  "types": "./index.d.ts",
+  "license": "MIT"
+}

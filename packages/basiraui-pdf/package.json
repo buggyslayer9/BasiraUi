@@ -1,0 +1,7 @@
+{
+  "name": "@basiraui/pdf",
+  "version": "0.1.0",
+  "description": "PDF generation & reading for BasiraUI apps",
+  "types": "./index.d.ts",
+  "license": "MIT"
+}

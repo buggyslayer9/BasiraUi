@@ -1,0 +1,7 @@
+{
+  "name": "@basiraui/camera",
+  "version": "0.1.0",
+  "description": "Webcam / camera access for BasiraUI apps",
+  "types": "./index.d.ts",
+  "license": "MIT"
+}
