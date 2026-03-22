@@ -84,6 +84,18 @@ export default function DocsLayout({
               </h4>
               <div className="grid grid-flow-row auto-rows-max text-sm">
                 <Link
+                  href="/docs/api-reference"
+                  className="group flex w-full items-center rounded-md border border-transparent px-2 py-1 hover:underline text-muted-foreground"
+                >
+                  API Reference
+                </Link>
+                <Link
+                  href="/docs/language-guides"
+                  className="group flex w-full items-center rounded-md border border-transparent px-2 py-1 hover:underline text-muted-foreground"
+                >
+                  Language Guides
+                </Link>
+                <Link
                   href="/docs/tutorials"
                   className="group flex w-full items-center rounded-md border border-transparent px-2 py-1 hover:underline text-muted-foreground"
                 >

@@ -1,0 +1,20 @@
+{
+  "name": "basiraui-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BasiraUI — A fast, cross-platform desktop UI framework",
+  "workspaces": [
+    "website",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=website",
+    "build": "npm run build --workspace=website",
+    "lint": "npm run lint --workspace=website"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/basiraui/basiraui"
+  },
+  "license": "MIT"
+}

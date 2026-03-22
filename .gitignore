@@ -1,18 +1,51 @@
-# OS
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+out/
+build/
+.next/
+.basiraui/
+release/
+
+# OS files
 .DS_Store
 Thumbs.db
 
-# Dependencies
-node_modules/
-.next/
-
 # IDE
-.vscode/
+.vscode/settings.json
 .idea/
+*.swp
+*.swo
 
-# Temp build logs
+# Logs
 *.log
-build_result.txt
-build_log.txt
-lint.txt
-lint_log.txt
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Testing
+coverage/
+
+# Compiled
+*.o
+*.so
+*.dylib
+*.dll
+
+# Rust
+target/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
