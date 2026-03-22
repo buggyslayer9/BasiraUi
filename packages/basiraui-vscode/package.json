@@ -1,0 +1,75 @@
+{
+  "name": "basiraui-vscode",
+  "displayName": "BasiraUI",
+  "description": "BasiraUI development tools for VS Code — component auto-completion, Tailwind class suggestions, IPC inspection, and DevTools panel",
+  "version": "0.1.0",
+  "publisher": "basiraui",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages", "Snippets", "Other"],
+  "activationEvents": [
+    "workspaceContains:**/basiraui.config.ts",
+    "workspaceContains:**/basiraui.config.js"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "basiraui.openDevTools",
+        "title": "BasiraUI: Open DevTools"
+      },
+      {
+        "command": "basiraui.addComponent",
+        "title": "BasiraUI: Add Component"
+      },
+      {
+        "command": "basiraui.showIpcLog",
+        "title": "BasiraUI: Show IPC Message Log"
+      },
+      {
+        "command": "basiraui.showPerformance",
+        "title": "BasiraUI: Show Performance Profiler"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "typescriptreact",
+        "path": "./snippets/basiraui.json"
+      }
+    ],
+    "views": {
+      "basiraui": [
+        {
+          "id": "basiraui.componentInspector",
+          "name": "Component Inspector"
+        },
+        {
+          "id": "basiraui.ipcLogger",
+          "name": "IPC Message Log"
+        },
+        {
+          "id": "basiraui.performance",
+          "name": "Performance"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "basiraui",
+          "title": "BasiraUI",
+          "icon": "assets/icon.svg"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.0.0"
+  }
+}

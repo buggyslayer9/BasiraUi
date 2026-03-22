@@ -1,0 +1,97 @@
+{
+  "BasiraUI Button": {
+    "prefix": "bui-button",
+    "body": ["<Button variant=\"${1|default,secondary,destructive,outline,ghost|}\" size=\"${2|default,sm,lg,icon|}\">${3:Click me}</Button>"],
+    "description": "BasiraUI Button component"
+  },
+  "BasiraUI Input": {
+    "prefix": "bui-input",
+    "body": ["<Input type=\"${1|text,email,password,number|}\" placeholder=\"${2:Enter value...}\" />"],
+    "description": "BasiraUI Input component"
+  },
+  "BasiraUI Card": {
+    "prefix": "bui-card",
+    "body": [
+      "<Card>",
+      "  <CardHeader>",
+      "    <CardTitle>${1:Title}</CardTitle>",
+      "    <CardDescription>${2:Description}</CardDescription>",
+      "  </CardHeader>",
+      "  <CardContent>",
+      "    $0",
+      "  </CardContent>",
+      "</Card>"
+    ],
+    "description": "BasiraUI Card with header and content"
+  },
+  "BasiraUI Modal": {
+    "prefix": "bui-modal",
+    "body": [
+      "<Modal open={${1:isOpen}} onClose={${2:onClose}}>",
+      "  <ModalHeader>${3:Modal Title}</ModalHeader>",
+      "  <ModalBody>",
+      "    $0",
+      "  </ModalBody>",
+      "  <ModalFooter>",
+      "    <Button variant=\"outline\" onClick={${2:onClose}}>Cancel</Button>",
+      "    <Button>Confirm</Button>",
+      "  </ModalFooter>",
+      "</Modal>"
+    ],
+    "description": "BasiraUI Modal dialog"
+  },
+  "BasiraUI Table": {
+    "prefix": "bui-table",
+    "body": [
+      "<Table>",
+      "  <TableHeader>",
+      "    <TableRow>",
+      "      <TableHead>${1:Column 1}</TableHead>",
+      "      <TableHead>${2:Column 2}</TableHead>",
+      "    </TableRow>",
+      "  </TableHeader>",
+      "  <TableBody>",
+      "    <TableRow>",
+      "      <TableCell>$0</TableCell>",
+      "      <TableCell></TableCell>",
+      "    </TableRow>",
+      "  </TableBody>",
+      "</Table>"
+    ],
+    "description": "BasiraUI Table"
+  },
+  "BasiraUI IPC Handle": {
+    "prefix": "bui-ipc-handle",
+    "body": [
+      "basiraui.ipc.handle('${1:channel}', async (${2:args}) => {",
+      "  $0",
+      "  return ${3:result};",
+      "});"
+    ],
+    "description": "Register an IPC handler"
+  },
+  "BasiraUI IPC Invoke": {
+    "prefix": "bui-ipc-invoke",
+    "body": ["const ${1:result} = await basiraui.invoke('${2:channel}'${3:, args});"],
+    "description": "Invoke an IPC handler"
+  },
+  "BasiraUI App Config": {
+    "prefix": "bui-config",
+    "body": [
+      "export default {",
+      "  appName: '${1:My App}',",
+      "  window: {",
+      "    title: '${1:My App}',",
+      "    width: ${2:1024},",
+      "    height: ${3:768},",
+      "  },",
+      "  permissions: {",
+      "    fs: { scope: ['\\$APPDATA/**'] },",
+      "    shell: { open: true },",
+      "    clipboard: { read: true, write: true },",
+      "  },",
+      "};"
+    ],
+    "description": "BasiraUI app configuration file"
+  }
+}

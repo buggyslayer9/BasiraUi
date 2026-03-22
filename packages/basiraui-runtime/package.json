@@ -1,0 +1,21 @@
+{
+  "name": "@basiraui/runtime",
+  "version": "0.1.0",
+  "description": "BasiraUI Core Runtime — IPC bridge, window management, rendering engine abstractions",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./ipc": "./src/ipc/bridge.js",
+    "./window": "./src/window/manager.js",
+    "./renderer": "./src/renderer/index.js",
+    "./font": "./src/renderer/font.js"
+  },
+  "scripts": {
+    "test": "node --test src/**/*.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.17.0"
+  },
+  "license": "MIT"
+}
