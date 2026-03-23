@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Box, BoxProps } from "./Box"
+import { Box, type BoxProps } from "./Box"
 
 export interface ContainerProps extends BoxProps {
   size?: "sm" | "md" | "lg" | "xl" | "full"

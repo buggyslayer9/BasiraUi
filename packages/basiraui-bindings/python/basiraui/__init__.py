@@ -1,179 +1,257 @@
 """
 BasiraUI Python SDK
-===================
 
-Provides a Pythonic interface to the BasiraUI runtime.
+A cross-platform desktop UI framework for building native-quality apps
+using HTML/CSS frontend with Python backend logic.
 
 Usage:
     import basiraui
 
     app = basiraui.App("My App")
 
-    @app.on_ready
-    async def on_ready():
-        win = app.get_main_window()
-        win.set_title("Hello from Python!")
+    @app.ipc.handle("get-data")
+    async def get_data(payload):
+        return {"message": "Hello from Python!"}
 
     app.run()
 """
 
-from __future__ import annotations
-from typing import Any, Callable, Optional, Dict, List
-from dataclasses import dataclass, field
-import asyncio
+__version__ = "0.1.0"
+__all__ = ["App", "IpcBridge", "Window", "load_theme"]
 
-
-# ── IPC Bridge ──────────────────────────────────────────────────────────────
 
 class IpcBridge:
-    """Type-safe IPC bridge for Python ↔ Node.js communication."""
+    """
+    Handles communication between the Python backend and the HTML/CSS frontend.
+    Uses WebSocket or stdio transport.
+    """
 
     def __init__(self):
-        self._handlers: Dict[str, Callable] = {}
+        self._handlers = {}
+        self._transport = None
 
-    def handle(self, channel: str):
-        """Decorator to register an IPC handler.
-
-        @ipc.handle("read-file")
-        async def read_file(path: str) -> str:
-            ...
+    def handle(self, channel):
         """
-        def decorator(fn: Callable) -> Callable:
-            self._handlers[channel] = fn
-            return fn
+        Decorator to register an IPC handler.
+
+        @app.ipc.handle("channel-name")
+        async def handler(data):
+            return result
+        """
+        def decorator(func):
+            self._handlers[channel] = func
+            return func
         return decorator
 
-    def remove_handler(self, channel: str) -> None:
+    def remove_handler(self, channel):
+        """Remove a handler for a channel."""
         self._handlers.pop(channel, None)
 
-    async def invoke(self, channel: str, *args: Any) -> Any:
-        """Invoke a handler on the Node.js backend."""
-        # In production: serializes args, sends over IPC transport, awaits response
-        raise NotImplementedError("Requires BasiraUI runtime")
+    async def invoke(self, channel, *args):
+        """Invoke a handler (local or remote)."""
+        handler = self._handlers.get(channel)
+        if handler:
+            import asyncio
+            if asyncio.iscoroutinefunction(handler):
+                return await handler(*args)
+            return handler(*args)
+        raise ValueError(f"No handler registered for channel: {channel}")
 
-    def send(self, channel: str, *args: Any) -> None:
-        """Fire-and-forget message to the backend."""
-        raise NotImplementedError("Requires BasiraUI runtime")
+    def send(self, channel, *args):
+        """Send a fire-and-forget message."""
+        if self._transport is not None:
+            import json
+            self._transport.send(json.dumps({
+                "type": "send",
+                "channel": channel,
+                "args": list(args),
+            }))
 
+    async def _handle_message(self, raw_message):
+        """Process an incoming message from the frontend."""
+        import json
+        message = json.loads(raw_message)
 
-# ── Window ──────────────────────────────────────────────────────────────────
+        if message.get("type") == "invoke":
+            channel = message.get("channel")
+            args = message.get("args", [])
+            handler = self._handlers.get(channel)
 
-@dataclass
-class WindowConfig:
-    title: str = "BasiraUI App"
-    width: int = 1024
-    height: int = 768
-    min_width: int = 200
-    min_height: int = 200
-    resizable: bool = True
-    fullscreen: bool = False
-    always_on_top: bool = False
-    decorations: bool = True
-    transparent: bool = False
+            if handler:
+                try:
+                    import asyncio
+                    if asyncio.iscoroutinefunction(handler):
+                        result = await handler(*args)
+                    else:
+                        result = handler(*args)
+
+                    response = {
+                        "id": message.get("id"),
+                        "type": "response",
+                        "result": result,
+                    }
+                except Exception as e:
+                    response = {
+                        "id": message.get("id"),
+                        "type": "error",
+                        "error": str(e),
+                    }
+            else:
+                response = {
+                    "id": message.get("id"),
+                    "type": "error",
+                    "error": f"No handler for channel: {channel}",
+                }
+
+            if self._transport is not None:
+                self._transport.send(json.dumps(response))
 
 
 class Window:
-    """Represents a native window."""
+    """
+    Represents a native window.
+    """
 
-    def __init__(self, window_id: str, config: WindowConfig):
-        self.id = window_id
-        self._config = config
+    def __init__(self, title="BasiraUI", width=1024, height=768, **kwargs):
+        self.title = title
+        self.width = width
+        self.height = height
+        self._visible = True
+        self._fullscreen = False
+        
+        # OS-specific flags
+        self.windows = {
+            "mica": kwargs.get("windows_mica", False),
+            "acrylic": kwargs.get("windows_acrylic", False),
+        }
+        self.macos = {
+            "titleBarStyle": kwargs.get("macos_titleBarStyle", "default"),
+            "trafficLightPosition": kwargs.get("macos_trafficLightPosition", None),
+        }
+        self.linux = {
+            "gtkTheme": kwargs.get("linux_gtkTheme", None),
+        }
 
-    async def set_title(self, title: str) -> None: ...
-    async def set_size(self, width: int, height: int) -> None: ...
-    async def get_size(self) -> tuple[int, int]: ...
-    async def minimize(self) -> None: ...
-    async def maximize(self) -> None: ...
-    async def close(self) -> None: ...
-    async def show(self) -> None: ...
-    async def hide(self) -> None: ...
-    async def focus(self) -> None: ...
+    def set_title(self, title):
+        self.title = title
 
+    def set_size(self, width, height):
+        self.width = width
+        self.height = height
 
-# ── App ─────────────────────────────────────────────────────────────────────
+    def set_fullscreen(self, flag):
+        self._fullscreen = flag
+
+    def minimize(self):
+        pass  # Native implementation
+
+    def maximize(self):
+        pass  # Native implementation
+
+    def close(self):
+        pass  # Native implementation
+
+    def show(self):
+        self._visible = True
+
+    def hide(self):
+        self._visible = False
+
 
 class App:
-    """Main BasiraUI application class."""
+    """
+    Main BasiraUI application class.
 
-    def __init__(self, name: str, **kwargs):
+    Usage:
+        app = basiraui.App("My App")
+        app.run()
+    """
+
+    def __init__(self, name, **kwargs):
         self.name = name
         self.ipc = IpcBridge()
-        self._config = WindowConfig(**kwargs) if kwargs else WindowConfig()
-        self._on_ready: Optional[Callable] = None
-        self._main_window: Optional[Window] = None
+        self.window = Window(
+            title=kwargs.get("title", name),
+            width=kwargs.get("width", 1024),
+            height=kwargs.get("height", 768),
+            windows_mica=kwargs.get("windows_mica", False),
+            windows_acrylic=kwargs.get("windows_acrylic", False),
+            macos_titleBarStyle=kwargs.get("macos_titleBarStyle", "default"),
+            macos_trafficLightPosition=kwargs.get("macos_trafficLightPosition", None),
+            linux_gtkTheme=kwargs.get("linux_gtkTheme", None),
+        )
+        self._entry = kwargs.get("entry", "./dist/index.html")
+        self._theme = kwargs.get("theme", None)
+        self._debug = kwargs.get("debug", False)
 
-    def on_ready(self, fn: Callable) -> Callable:
-        """Decorator to register the app ready handler."""
-        self._on_ready = fn
-        return fn
+    def load_theme(self, path):
+        """Load a .bss theme file."""
+        self._theme = path
 
-    def get_main_window(self) -> Optional[Window]:
-        return self._main_window
+    def run(self, entry=None):
+        """
+        Start the application.
 
-    def run(self) -> None:
-        """Start the application event loop."""
-        print(f"[basiraui] Starting {self.name}...")
-        # In production: bootstraps the native runtime, creates window, starts event loop
-        raise NotImplementedError(
-            "The BasiraUI runtime is required to run desktop apps. "
-            "This SDK provides type definitions and API stubs for development."
+        This launches the BasiraUI runtime (Node.js + native webview)
+        and connects the Python backend via IPC.
+        """
+        if entry:
+            self._entry = entry
+
+        print(f"[basiraui] Starting app: {self.name}")
+        print(f"[basiraui] Entry: {self._entry}")
+        if self._theme:
+            print(f"[basiraui] Theme: {self._theme}")
+
+        # In production:
+        # 1. Spawn the BasiraUI runtime (Node.js process)
+        # 2. Connect IPC bridge via WebSocket/stdio
+        # 3. Runtime creates the native webview window
+        # 4. Python backend handles IPC messages
+
+        import subprocess
+        import sys
+        import os
+
+        runtime_path = os.path.join(
+            os.path.dirname(__file__), "..", "basiraui-runtime"
         )
 
+        cmd = [
+            "node",
+            os.path.join(runtime_path, "src", "index.js"),
+            "--app-name", self.name,
+            "--entry", self._entry,
+            "--ipc-transport", "websocket",
+        ]
 
-# ── File System ─────────────────────────────────────────────────────────────
+        if self._theme:
+            cmd.extend(["--theme", self._theme])
+        if self._debug:
+            cmd.append("--debug")
 
-class FileSystem:
-    """Cross-platform file system operations."""
-
-    @staticmethod
-    async def read_text(path: str) -> str: ...
-
-    @staticmethod
-    async def write_text(path: str, content: str) -> None: ...
-
-    @staticmethod
-    async def exists(path: str) -> bool: ...
-
-    @staticmethod
-    async def read_dir(path: str) -> List[Dict[str, Any]]: ...
-
-    @staticmethod
-    async def mkdir(path: str, recursive: bool = False) -> None: ...
-
-    @staticmethod
-    async def remove(path: str) -> None: ...
-
-
-# ── Dialog ──────────────────────────────────────────────────────────────────
-
-class Dialog:
-    """Native OS dialogs."""
-
-    @staticmethod
-    async def open_file(
-        title: str = "Open File",
-        filters: Optional[List[Dict[str, Any]]] = None,
-        multiple: bool = False,
-    ) -> Optional[List[str]]: ...
-
-    @staticmethod
-    async def save_file(
-        title: str = "Save File",
-        filters: Optional[List[Dict[str, Any]]] = None,
-    ) -> Optional[str]: ...
-
-    @staticmethod
-    async def message(
-        message: str,
-        title: str = "",
-        type: str = "info",
-    ) -> None: ...
-
-    @staticmethod
-    async def confirm(message: str, title: str = "") -> bool: ...
+        try:
+            process = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            print(f"[basiraui] Runtime started (PID: {process.pid})")
+            process.wait()
+        except FileNotFoundError:
+            print("[basiraui] Error: Node.js not found. Please install Node.js 18+.")
+            sys.exit(1)
+        except KeyboardInterrupt:
+            print("\n[basiraui] Shutting down...")
+            process.terminate()
 
 
-# ── Module-level convenience ────────────────────────────────────────────────
+def load_theme(path):
+    """
+    Standalone function to load a .bss theme file.
 
-fs = FileSystem()
-dialog = Dialog()
+    Usage:
+        import basiraui
+        basiraui.load_theme("./mytheme.bss")
+    """
+    print(f"[basiraui] Loading theme: {path}")

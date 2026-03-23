@@ -1,44 +1,29 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-export interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
+interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   level?: 1 | 2 | 3 | 4 | 5 | 6
-  weight?: "normal" | "medium" | "semibold" | "bold" | "extrabold"
-  align?: "left" | "center" | "right"
+}
+
+const levelClasses: Record<number, string> = {
+  1: "text-4xl lg:text-5xl font-black tracking-tight",
+  2: "text-3xl font-extrabold tracking-tight",
+  3: "text-2xl font-extrabold tracking-tight",
+  4: "text-xl font-bold",
+  5: "text-lg font-bold",
+  6: "text-base font-bold",
 }
 
 const Heading = React.forwardRef<HTMLHeadingElement, HeadingProps>(
-  ({ className, level = 2, weight = "bold", align, ...props }, ref) => {
-    const Component = `h${level}` as React.ElementType
-    
-    return (
-      <Component
-        ref={ref}
-        className={cn(
-          "tracking-tight text-foreground",
-          {
-            "text-4xl md:text-5xl lg:text-6xl": level === 1,
-            "text-3xl md:text-4xl": level === 2,
-            "text-2xl md:text-3xl": level === 3,
-            "text-xl md:text-2xl": level === 4,
-            "text-lg md:text-xl": level === 5,
-            "text-base md:text-lg": level === 6,
-            
-            "font-normal": weight === "normal",
-            "font-medium": weight === "medium",
-            "font-semibold": weight === "semibold",
-            "font-bold": weight === "bold",
-            "font-extrabold": weight === "extrabold",
-            
-            "text-left": align === "left",
-            "text-center": align === "center",
-            "text-right": align === "right",
-          },
-          className
-        )}
-        {...props}
-      />
-    )
+  ({ className, level = 2, children, ...props }, ref) => {
+    const baseClass = cn("text-foreground", levelClasses[level], className)
+
+    if (level === 1) return <h1 ref={ref} className={baseClass} {...props}>{children}</h1>
+    if (level === 3) return <h3 ref={ref} className={baseClass} {...props}>{children}</h3>
+    if (level === 4) return <h4 ref={ref} className={baseClass} {...props}>{children}</h4>
+    if (level === 5) return <h5 ref={ref} className={baseClass} {...props}>{children}</h5>
+    if (level === 6) return <h6 ref={ref} className={baseClass} {...props}>{children}</h6>
+    return <h2 ref={ref} className={baseClass} {...props}>{children}</h2>
   }
 )
 Heading.displayName = "Heading"

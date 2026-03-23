@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Flex, FlexProps } from "./Flex"
+import { Flex } from "./Flex"
+import type { FlexProps } from "./Flex"
 
 export interface StackProps extends Omit<FlexProps, "direction"> {
   direction?: "row" | "column"

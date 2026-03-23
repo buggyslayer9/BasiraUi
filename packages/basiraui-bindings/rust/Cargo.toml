@@ -2,13 +2,14 @@
 name = "basiraui"
 version = "0.1.0"
 edition = "2021"
-description = "BasiraUI — Rust SDK for building cross-platform desktop applications"
+description = "BasiraUI — A fast, cross-platform desktop UI framework"
 license = "MIT"
+homepage = "https://basiraui.dev"
 repository = "https://github.com/basiraui/basiraui"
-keywords = ["desktop", "ui", "framework", "cross-platform"]
+keywords = ["desktop", "ui", "framework", "gui", "cross-platform"]
 categories = ["gui"]
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-thiserror = "2"
 tokio = { version = "1", features = ["full"] }

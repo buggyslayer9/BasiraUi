@@ -3,17 +3,24 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider transition-all duration-150 select-none",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80",
+          "bg-[#58CC02] text-background border-b-2 border-[#46a302]",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-secondary text-secondary-foreground border-b-2 border-muted-foreground",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
-        outline: "text-foreground",
+          "bg-[#FF4B4B] text-background border-b-2 border-[#EA2B2B]",
+        outline:
+          "bg-transparent text-foreground border-2 border-border",
+        blue:
+          "bg-[#DDF4FF] text-[#1899D6] border-b-2 border-[#BDE6FF]",
+        gold:
+          "bg-[#FFF4CC] text-[#C49700] border-b-2 border-[#FFE680]",
+        purple:
+          "bg-[#F3E5FF] text-[#B366E2] border-b-2 border-[#E6CCFF]",
       },
     },
     defaultVariants: {

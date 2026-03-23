@@ -1,7 +1,5 @@
 "use client"
 
-import * as React from "react"
-import ReactMarkdown from "react-markdown"
 import { cn } from "@/lib/utils"
 
 export interface MarkdownProps {
@@ -19,7 +17,7 @@ export function Markdown({ content, className }: MarkdownProps) {
         className
       )}
     >
-      <ReactMarkdown>{content}</ReactMarkdown>
+      <div className="whitespace-pre-wrap">{content}</div>
     </div>
   )
 }

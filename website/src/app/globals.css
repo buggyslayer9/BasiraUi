@@ -1,81 +1,108 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
 @theme {
-  --color-background: hsl(0 0% 100%);
-  --color-foreground: hsl(222.2 84% 4.9%);
+  /* ── Duolingo-Inspired Color Palette ── */
+  --color-background: #ffffff;
+  --color-foreground: #3c3c3c;
 
-  --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(222.2 84% 4.9%);
+  --color-card: #ffffff;
+  --color-card-foreground: #3c3c3c;
 
-  --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(222.2 84% 4.9%);
+  --color-popover: #ffffff;
+  --color-popover-foreground: #3c3c3c;
 
-  --color-primary: hsl(262 83% 58%);
-  --color-primary-foreground: hsl(210 40% 98%);
+  /* Duo Lime Green */
+  --color-primary: #58CC02;
+  --color-primary-foreground: #ffffff;
 
-  --color-secondary: hsl(210 40% 96.1%);
-  --color-secondary-foreground: hsl(222.2 47.4% 11.2%);
+  /* Soft Gray */
+  --color-secondary: #e5e5e5;
+  --color-secondary-foreground: #4b4b4b;
 
-  --color-muted: hsl(210 40% 96.1%);
-  --color-muted-foreground: hsl(215.4 16.3% 46.9%);
+  --color-muted: #f7f7f7;
+  --color-muted-foreground: #afafaf;
 
-  --color-accent: hsl(210 40% 96.1%);
-  --color-accent-foreground: hsl(222.2 47.4% 11.2%);
+  --color-accent: #DDF4FF;
+  --color-accent-foreground: #1899D6;
 
-  --color-destructive: hsl(0 84.2% 60.2%);
-  --color-destructive-foreground: hsl(210 40% 98%);
+  /* Fire Red */
+  --color-destructive: #FF4B4B;
+  --color-destructive-foreground: #ffffff;
 
-  --color-border: hsl(214.3 31.8% 91.4%);
-  --color-input: hsl(214.3 31.8% 91.4%);
-  --color-ring: hsl(262 83% 58%);
+  --color-border: #e5e5e5;
+  --color-input: #e5e5e5;
+  --color-ring: #58CC02;
 
-  --radius: 0.5rem;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
+  /* ── Duolingo Radius System (big, rounded, friendly) ── */
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
 
-  /* BasiraUI Specific Tokens */
-  --color-basira-primary: #7c3aed;
+  /* ── BasiraUI Duolingo Tokens ── */
+  --color-basira-lime: #58CC02;
+  --color-basira-lime-shadow: #46a302;
+  --color-basira-blue: #1CB0F6;
+  --color-basira-blue-shadow: #1899D6;
+  --color-basira-red: #FF4B4B;
+  --color-basira-red-shadow: #EA2B2B;
+  --color-basira-gold: #FFC800;
+  --color-basira-gold-shadow: #E5B400;
+  --color-basira-purple: #CE82FF;
+  --color-basira-purple-shadow: #B366E2;
+  --color-basira-arctic: #2B70C9;
   --color-basira-surface: #ffffff;
-  --shadow-basira-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-basira-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
-  --shadow-basira-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  --color-basira-surface-raised: #f7f7f7;
+
+  /* ── Shadows (Duolingo's chunky 3D push-style) ── */
+  --shadow-basira-sm: 0 2px 0 var(--color-border);
+  --shadow-basira-md: 0 4px 0 var(--color-border);
+  --shadow-basira-lg: 0 6px 0 var(--color-border);
+  --shadow-basira-glow: 0 0 0 4px rgba(88, 204, 2, 0.2);
+  --shadow-basira-blue-glow: 0 0 0 4px rgba(28, 176, 246, 0.2);
+
+  /* ── Typography ── */
+  --font-family-basira: 'Nunito', 'DIN Rounded', 'SF Pro Rounded', system-ui, sans-serif;
 }
 
-/* Dark mode overrides */
+/* ── Dark Mode (Duolingo Dark) ── */
 .dark {
-  --color-background: hsl(222.2 84% 4.9%);
-  --color-foreground: hsl(210 40% 98%);
+  --color-background: #131f24;
+  --color-foreground: #ffffff;
 
-  --color-card: hsl(222.2 84% 4.9%);
-  --color-card-foreground: hsl(210 40% 98%);
+  --color-card: #1a2e35;
+  --color-card-foreground: #ffffff;
 
-  --color-popover: hsl(222.2 84% 4.9%);
-  --color-popover-foreground: hsl(210 40% 98%);
+  --color-popover: #1a2e35;
+  --color-popover-foreground: #ffffff;
 
-  --color-primary: hsl(262 83% 58%);
-  --color-primary-foreground: hsl(210 40% 98%);
+  --color-primary: #58CC02;
+  --color-primary-foreground: #ffffff;
 
-  --color-secondary: hsl(217.2 32.6% 17.5%);
-  --color-secondary-foreground: hsl(210 40% 98%);
+  --color-secondary: #2a3d44;
+  --color-secondary-foreground: #ffffff;
 
-  --color-muted: hsl(217.2 32.6% 17.5%);
-  --color-muted-foreground: hsl(215 20.2% 65.1%);
+  --color-muted: #1a2e35;
+  --color-muted-foreground: #8ba4ac;
 
-  --color-accent: hsl(217.2 32.6% 17.5%);
-  --color-accent-foreground: hsl(210 40% 98%);
+  --color-accent: #1a2e35;
+  --color-accent-foreground: #1CB0F6;
 
-  --color-destructive: hsl(0 62.8% 30.6%);
-  --color-destructive-foreground: hsl(210 40% 98%);
+  --color-destructive: #FF4B4B;
+  --color-destructive-foreground: #ffffff;
 
-  --color-border: hsl(217.2 32.6% 17.5%);
-  --color-input: hsl(217.2 32.6% 17.5%);
-  --color-ring: hsl(262 83% 58%);
+  --color-border: #2a3d44;
+  --color-input: #2a3d44;
+  --color-ring: #58CC02;
 
-  --color-basira-surface: #171717;
+  --color-basira-surface: #131f24;
+  --color-basira-surface-raised: #1a2e35;
 }
 
-/* Base styles */
+/* ── Base Styles ── */
 * {
   border-color: var(--color-border);
 }
@@ -83,10 +110,64 @@
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
+  font-family: var(--font-family-basira);
   font-feature-settings: "rlig" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom utility classes */
+/* ── Duolingo Utility Classes ── */
 @utility text-balance {
   text-wrap: balance;
+}
+
+/* ── Duolingo Animations ── */
+@keyframes duo-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes duo-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes duo-push {
+  0% { transform: translateY(0); box-shadow: 0 4px 0 var(--color-border); }
+  100% { transform: translateY(4px); box-shadow: 0 0px 0 var(--color-border); }
+}
+
+@keyframes duo-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes duo-slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes duo-slide-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes duo-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes duo-progress-fill {
+  from { width: 0%; }
+}
+
+@keyframes duo-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes duo-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }

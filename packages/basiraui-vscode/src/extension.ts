@@ -13,7 +13,7 @@
 
 import * as vscode from "vscode";
 
-export function activate(context: vscode.ExtensionContext) {
+export function activate(context: any) {
   console.log("[basiraui-vscode] Extension activated");
 
   // ── Commands ──────────────────────────────────────────────────────────
@@ -79,8 +79,8 @@ export function activate(context: vscode.ExtensionContext) {
   const componentProvider = vscode.languages.registerCompletionItemProvider(
     ["typescriptreact", "javascriptreact"],
     {
-      provideCompletionItems(document, position) {
-        const linePrefix = document.linePresent(position).text.slice(0, position.character);
+      provideCompletionItems(document: any, position: any) {
+        const linePrefix = document.lineAt(position).text.slice(0, position.character);
         if (!linePrefix.endsWith("<")) return undefined;
 
         const components = [

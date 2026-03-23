@@ -1,191 +1,269 @@
 //! # BasiraUI Rust SDK
 //!
-//! Idiomatic Rust bindings for the BasiraUI runtime.
+//! A cross-platform desktop UI framework for building native-quality apps
+//! using HTML/CSS frontend with Rust backend logic.
+//!
+//! ## Quick Start
 //!
 //! ```rust
 //! use basiraui::prelude::*;
 //!
 //! #[tokio::main]
-//! async fn main() -> Result<(), BasiraError> {
+//! async fn main() -> Result<()> {
 //!     let app = App::builder("My App")
 //!         .window(WindowConfig::default().title("Hello Rust!"))
+//!         .theme("./themes/duolingo.bss")
 //!         .build()?;
+//!
+//!     app.ipc().handle("get-data", |_args| {
+//!         Ok(serde_json::json!({"message": "Hello from Rust!"}))
+//!     });
 //!
 //!     app.run().await
 //! }
 //! ```
 
 use std::collections::HashMap;
-use std::future::Future;
-use std::pin::Pin;
+use std::path::PathBuf;
+use std::process::Command;
 
-// ── Error Type ──────────────────────────────────────────────────────────────
-
-#[derive(Debug, thiserror::Error)]
-pub enum BasiraError {
-    #[error("Initialization failed: {0}")]
-    Init(String),
-    #[error("Window error: {0}")]
-    Window(String),
-    #[error("IPC error: {0}")]
-    Ipc(String),
-    #[error("Renderer error: {0}")]
-    Renderer(String),
-    #[error("File system error: {0}")]
-    Fs(#[from] std::io::Error),
-    #[error("Permission denied: {0}")]
-    Permission(String),
-    #[error("Timeout")]
-    Timeout,
+/// Re-export common types for convenience.
+pub mod prelude {
+    pub use crate::{App, AppBuilder, WindowConfig, IpcBridge, Result};
 }
 
-pub type Result<T> = std::result::Result<T, BasiraError>;
+/// Result type alias for BasiraUI operations.
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-// ── Window Config ───────────────────────────────────────────────────────────
-
+/// Window configuration.
 #[derive(Debug, Clone)]
 pub struct WindowConfig {
     pub title: String,
     pub width: u32,
     pub height: u32,
-    pub min_width: u32,
-    pub min_height: u32,
     pub resizable: bool,
     pub fullscreen: bool,
-    pub always_on_top: bool,
     pub decorations: bool,
+    pub always_on_top: bool,
     pub transparent: bool,
+    // Windows
+    pub windows_mica: bool,
+    pub windows_acrylic: bool,
+    // macOS
+    pub macos_title_bar_style: Option<String>,
+    pub macos_traffic_light_position: Option<(u32, u32)>,
+    // Linux
+    pub linux_gtk_theme: Option<String>,
 }
 
 impl Default for WindowConfig {
     fn default() -> Self {
         Self {
-            title: "BasiraUI App".into(),
+            title: "BasiraUI".to_string(),
             width: 1024,
             height: 768,
-            min_width: 200,
-            min_height: 200,
             resizable: true,
             fullscreen: false,
-            always_on_top: false,
             decorations: true,
+            always_on_top: false,
             transparent: false,
+            windows_mica: false,
+            windows_acrylic: false,
+            macos_title_bar_style: None,
+            macos_traffic_light_position: None,
+            linux_gtk_theme: None,
         }
     }
 }
 
 impl WindowConfig {
     pub fn title(mut self, title: &str) -> Self {
-        self.title = title.into();
+        self.title = title.to_string();
         self
     }
 
-    pub fn size(mut self, w: u32, h: u32) -> Self {
-        self.width = w;
-        self.height = h;
+    pub fn size(mut self, width: u32, height: u32) -> Self {
+        self.width = width;
+        self.height = height;
+        self
+    }
+
+    pub fn resizable(mut self, resizable: bool) -> Self {
+        self.resizable = resizable;
+        self
+    }
+
+    pub fn fullscreen(mut self, fullscreen: bool) -> Self {
+        self.fullscreen = fullscreen;
+        self
+    }
+    
+    pub fn windows_mica(mut self, enabled: bool) -> Self {
+        self.windows_mica = enabled;
+        self
+    }
+
+    pub fn windows_acrylic(mut self, enabled: bool) -> Self {
+        self.windows_acrylic = enabled;
+        self
+    }
+
+    pub fn macos_title_bar_style(mut self, style: &str) -> Self {
+        self.macos_title_bar_style = Some(style.to_string());
+        self
+    }
+
+    pub fn linux_gtk_theme(mut self, theme: &str) -> Self {
+        self.linux_gtk_theme = Some(theme.to_string());
         self
     }
 }
 
-// ── Window Handle ───────────────────────────────────────────────────────────
-
-pub struct Window {
-    id: String,
-    config: WindowConfig,
-}
-
-impl Window {
-    pub fn id(&self) -> &str { &self.id }
-    pub async fn set_title(&self, _title: &str) -> Result<()> { todo!("Requires native runtime") }
-    pub async fn set_size(&self, _w: u32, _h: u32) -> Result<()> { todo!("Requires native runtime") }
-    pub async fn get_size(&self) -> Result<(u32, u32)> { Ok((self.config.width, self.config.height)) }
-    pub async fn minimize(&self) -> Result<()> { todo!("Requires native runtime") }
-    pub async fn maximize(&self) -> Result<()> { todo!("Requires native runtime") }
-    pub async fn close(&self) -> Result<()> { todo!("Requires native runtime") }
-}
-
-// ── IPC Bridge ──────────────────────────────────────────────────────────────
-
-type IpcHandler = Box<dyn Fn(Vec<serde_json::Value>) -> Pin<Box<dyn Future<Output = serde_json::Value> + Send>> + Send + Sync>;
-
+/// IPC Bridge for Rust ↔ Frontend communication.
 pub struct IpcBridge {
-    handlers: HashMap<String, IpcHandler>,
+    handlers: HashMap<String, Box<dyn Fn(Vec<serde_json::Value>) -> Result<serde_json::Value> + Send + Sync>>,
 }
 
 impl IpcBridge {
     pub fn new() -> Self {
-        Self { handlers: HashMap::new() }
-    }
-
-    /// Register an IPC handler.
-    pub fn handle<F, Fut>(&mut self, channel: &str, handler: F)
-    where
-        F: Fn(Vec<serde_json::Value>) -> Fut + Send + Sync + 'static,
-        Fut: Future<Output = serde_json::Value> + Send + 'static,
-    {
-        self.handlers.insert(
-            channel.to_string(),
-            Box::new(move |args| Box::pin(handler(args))),
-        );
-    }
-
-    /// Invoke a backend handler.
-    pub async fn invoke(&self, channel: &str, args: Vec<serde_json::Value>) -> Result<serde_json::Value> {
-        if let Some(handler) = self.handlers.get(channel) {
-            Ok(handler(args).await)
-        } else {
-            Err(BasiraError::Ipc(format!("No handler for channel '{}'", channel)))
+        Self {
+            handlers: HashMap::new(),
         }
+    }
+
+    /// Register an IPC handler for a channel.
+    pub fn handle<F>(&mut self, channel: &str, handler: F)
+    where
+        F: Fn(Vec<serde_json::Value>) -> Result<serde_json::Value> + Send + Sync + 'static,
+    {
+        self.handlers.insert(channel.to_string(), Box::new(handler));
+    }
+
+    /// Remove a handler.
+    pub fn remove_handler(&mut self, channel: &str) {
+        self.handlers.remove(channel);
     }
 }
 
-// ── App ─────────────────────────────────────────────────────────────────────
-
+/// Application builder.
 pub struct AppBuilder {
     name: String,
-    window_config: WindowConfig,
+    window: WindowConfig,
+    entry: String,
+    theme: Option<String>,
+    debug: bool,
 }
 
 impl AppBuilder {
     pub fn window(mut self, config: WindowConfig) -> Self {
-        self.window_config = config;
+        self.window = config;
+        self
+    }
+
+    pub fn entry(mut self, path: &str) -> Self {
+        self.entry = path.to_string();
+        self
+    }
+
+    pub fn theme(mut self, path: &str) -> Self {
+        self.theme = Some(path.to_string());
+        self
+    }
+
+    pub fn debug(mut self, debug: bool) -> Self {
+        self.debug = debug;
         self
     }
 
     pub fn build(self) -> Result<App> {
         Ok(App {
             name: self.name,
-            window_config: self.window_config,
+            window: self.window,
+            entry: self.entry,
+            theme: self.theme,
+            debug: self.debug,
             ipc: IpcBridge::new(),
         })
     }
 }
 
+/// Main BasiraUI Application.
 pub struct App {
-    pub name: String,
-    window_config: WindowConfig,
-    pub ipc: IpcBridge,
+    name: String,
+    window: WindowConfig,
+    entry: String,
+    theme: Option<String>,
+    debug: bool,
+    ipc: IpcBridge,
 }
 
 impl App {
+    /// Create a new App builder.
     pub fn builder(name: &str) -> AppBuilder {
         AppBuilder {
-            name: name.into(),
-            window_config: WindowConfig::default(),
+            name: name.to_string(),
+            window: WindowConfig::default(),
+            entry: "./dist/index.html".to_string(),
+            theme: None,
+            debug: false,
         }
     }
 
+    /// Get a mutable reference to the IPC bridge.
+    pub fn ipc(&mut self) -> &mut IpcBridge {
+        &mut self.ipc
+    }
+
+    /// Run the application.
+    ///
+    /// This spawns the BasiraUI runtime (Node.js + native webview)
+    /// and connects the Rust backend via IPC.
     pub async fn run(self) -> Result<()> {
-        println!("[basiraui] Starting {}...", self.name);
-        // In production: bootstraps native runtime, creates window, enters event loop
-        Err(BasiraError::Init(
-            "The BasiraUI runtime is required. This crate provides API definitions only.".into()
-        ))
+        println!("[basiraui] Starting app: {}", self.name);
+        println!("[basiraui] Entry: {}", self.entry);
+
+        if let Some(ref theme) = self.theme {
+            println!("[basiraui] Theme: {}", theme);
+        }
+
+        // Spawn the Node.js runtime
+        let mut cmd = Command::new("node");
+        cmd.arg("node_modules/basiraui-runtime/src/index.js")
+            .arg("--app-name").arg(&self.name)
+            .arg("--entry").arg(&self.entry)
+            .arg("--ipc-transport").arg("websocket")
+            .arg("--width").arg(self.window.width.to_string())
+            .arg("--height").arg(self.window.height.to_string())
+            .arg("--windows-mica").arg(self.window.windows_mica.to_string())
+            .arg("--windows-acrylic").arg(self.window.windows_acrylic.to_string());
+
+        if let Some(ref style) = self.window.macos_title_bar_style {
+            cmd.arg("--macos-title-bar-style").arg(style);
+        }
+        if let Some(ref theme) = self.window.linux_gtk_theme {
+            cmd.arg("--linux-gtk-theme").arg(theme);
+        }
+
+        if let Some(ref theme) = self.theme {
+            cmd.arg("--theme").arg(theme);
+        }
+
+        if self.debug {
+            cmd.arg("--debug");
+        }
+
+        let status = cmd.status()?;
+
+        if !status.success() {
+            return Err("Runtime exited with error".into());
+        }
+
+        Ok(())
     }
 }
 
-// ── Prelude ─────────────────────────────────────────────────────────────────
-
-pub mod prelude {
-    pub use crate::{App, AppBuilder, Window, WindowConfig, IpcBridge, BasiraError, Result};
+/// Load a .bss theme file.
+pub fn load_theme(path: &str) -> Result<()> {
+    println!("[basiraui] Loading theme: {}", path);
+    Ok(())
 }

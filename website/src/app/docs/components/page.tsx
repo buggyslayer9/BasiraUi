@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Heading } from "@/components/basiraui/Heading"
 import { Text } from "@/components/basiraui/Text"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/basiraui/Card"

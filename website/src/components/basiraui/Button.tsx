@@ -4,25 +4,33 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap font-extrabold uppercase tracking-wide transition-all duration-150 ease-in-out focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 select-none",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
+        default:
+          "bg-[#58CC02] text-background rounded-2xl border-b-[4px] border-[#46a302] hover:bg-[#61E002] active:border-b-0 active:translate-y-[4px] active:shadow-none shadow-none",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
+          "bg-[#FF4B4B] text-background rounded-2xl border-b-[4px] border-[#EA2B2B] hover:bg-[#FF6060] active:border-b-0 active:translate-y-[4px]",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground shadow-sm",
+          "bg-background text-foreground rounded-2xl border-2 border-border border-b-[4px] hover:bg-muted active:border-b-2 active:translate-y-[2px]",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-[#1CB0F6] text-background rounded-2xl border-b-[4px] border-[#1899D6] hover:bg-[#38C0FF] active:border-b-0 active:translate-y-[4px]",
+        ghost:
+          "text-muted-foreground rounded-2xl hover:bg-muted hover:text-foreground",
+        link:
+          "text-[#1CB0F6] underline-offset-4 hover:underline font-bold",
+        premium:
+          "bg-[#CE82FF] text-background rounded-2xl border-b-[4px] border-[#B366E2] hover:bg-[#D99BFF] active:border-b-0 active:translate-y-[4px]",
+        gold:
+          "bg-[#FFC800] text-background rounded-2xl border-b-[4px] border-[#E5B400] hover:bg-[#FFD633] active:border-b-0 active:translate-y-[4px]",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        default: "h-12 px-6 py-3 text-sm",
+        sm: "h-10 px-4 py-2 text-xs",
+        lg: "h-14 px-10 py-4 text-base",
+        xl: "h-16 px-12 py-5 text-lg",
+        icon: "h-12 w-12",
       },
     },
     defaultVariants: {

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BasiraUI">
+  <rect width="128" height="128" rx="28" fill="#0f172a"/>
+  <path d="M32 40c0-6.627 5.373-12 12-12h24c15.464 0 28 12.536 28 28s-12.536 28-28 28H56v20H44V40h24c8.837 0 16 7.163 16 16s-7.163 16-16 16H56V40H32z" fill="#58CC02"/>
+  <circle cx="90" cy="38" r="10" fill="#1CB0F6"/>
+</svg>

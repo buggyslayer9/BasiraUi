@@ -1,3 +1,6 @@
+"use client"
+
+import * as React from "react"
 import Link from "next/link"
 import { Github, Menu } from "lucide-react"
 
@@ -9,10 +12,10 @@ import {
   ModalContent,
   ModalHeader,
   ModalTitle,
-  ModalTrigger,
 } from "@/components/basiraui/Modal"
-
 export function Navbar() {
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center justify-between mx-auto px-4 md:px-8">
@@ -66,20 +69,18 @@ export function Navbar() {
             <ThemeToggle />
             
             <div className="md:hidden">
-              <Modal>
-                <ModalTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <Menu className="h-5 w-5" />
-                  </Button>
-                </ModalTrigger>
+              <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
+                <Menu className="h-5 w-5" />
+              </Button>
+              <Modal open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <ModalContent className="max-w-[300px]">
                   <ModalHeader>
                     <ModalTitle>Navigation</ModalTitle>
                   </ModalHeader>
                   <nav className="flex flex-col space-y-4 text-sm">
-                    <Link href="/docs/getting-started">Getting Started</Link>
-                    <Link href="/docs/components">Components</Link>
-                    <Link href="/docs/architecture">Architecture</Link>
+                    <Link href="/docs/getting-started" onClick={() => setMobileMenuOpen(false)}>Getting Started</Link>
+                    <Link href="/docs/components" onClick={() => setMobileMenuOpen(false)}>Components</Link>
+                    <Link href="/docs/architecture" onClick={() => setMobileMenuOpen(false)}>Architecture</Link>
                   </nav>
                 </ModalContent>
               </Modal>

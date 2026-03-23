@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Box, BoxProps } from "./Box"
+import { Box, type BoxProps } from "./Box"
 
 export interface FlexProps extends BoxProps {
   direction?: "row" | "column" | "row-reverse" | "column-reverse"

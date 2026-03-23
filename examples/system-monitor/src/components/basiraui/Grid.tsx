@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { Box, BoxProps } from "./Box"
+import { Box, type BoxProps } from "./Box"
 
 export interface GridProps extends BoxProps {
   cols?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12

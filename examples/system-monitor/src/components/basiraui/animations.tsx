@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { motion, HTMLMotionProps, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence } from "framer-motion"
+import type { HTMLMotionProps } from "framer-motion"
 import { useReducedMotion } from "@/lib/theme"
 
 export interface AnimationProps extends HTMLMotionProps<"div"> {

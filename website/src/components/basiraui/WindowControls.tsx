@@ -55,7 +55,7 @@ export const WindowControls = React.forwardRef<HTMLDivElement, WindowControlsPro
         </button>
         <button
           onClick={onClose}
-          className="flex h-8 w-11 items-center justify-center text-muted-foreground hover:bg-red-500 hover:text-white focus:outline-none"
+          className="flex h-8 w-11 items-center justify-center text-muted-foreground hover:bg-red-500 hover:text-background focus:outline-none"
           aria-label="Close"
         >
           <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">

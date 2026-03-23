@@ -1,42 +1,55 @@
 import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
-export interface TextProps extends React.HTMLAttributes<HTMLParagraphElement> {
+const textVariants = cva("", {
+  variants: {
+    size: {
+      xs: "text-xs",
+      sm: "text-sm",
+      md: "text-base",
+      lg: "text-lg",
+      xl: "text-xl",
+    },
+    weight: {
+      normal: "font-normal",
+      medium: "font-medium",
+      semibold: "font-semibold",
+      bold: "font-bold",
+      extrabold: "font-extrabold",
+    },
+    textColor: {
+      default: "text-foreground",
+      muted: "text-muted-foreground",
+      primary: "text-[#58CC02]",
+      blue: "text-[#1CB0F6]",
+      red: "text-[#FF4B4B]",
+      gold: "text-[#C49700]",
+      purple: "text-[#CE82FF]",
+      white: "text-background",
+    },
+  },
+  defaultVariants: {
+    size: "md",
+    weight: "medium",
+    textColor: "default",
+  },
+})
+
+interface TextProps extends Omit<React.HTMLAttributes<HTMLElement>, "color"> {
+  size?: VariantProps<typeof textVariants>["size"]
+  weight?: VariantProps<typeof textVariants>["weight"]
+  color?: "default" | "muted" | "primary" | "blue" | "red" | "gold" | "purple" | "white"
   as?: React.ElementType
-  size?: "xs" | "sm" | "base" | "lg" | "xl"
-  weight?: "normal" | "medium" | "semibold" | "bold"
-  align?: "left" | "center" | "right" | "justify"
-  color?: "default" | "muted" | "primary" | "destructive"
 }
 
-const Text = React.forwardRef<HTMLParagraphElement, TextProps>(
-  ({ className, as: Component = "p", size = "base", weight = "normal", align, color = "default", ...props }, ref) => {
+const Text = React.forwardRef<HTMLElement, TextProps>(
+  ({ className, size, weight, color, as: Tag = "p", ...props }, ref) => {
     return (
-      <Component
+      <Tag
         ref={ref}
         className={cn(
-          {
-            "text-xs": size === "xs",
-            "text-sm": size === "sm",
-            "text-base": size === "base",
-            "text-lg": size === "lg",
-            "text-xl": size === "xl",
-            
-            "font-normal": weight === "normal",
-            "font-medium": weight === "medium",
-            "font-semibold": weight === "semibold",
-            "font-bold": weight === "bold",
-            
-            "text-left": align === "left",
-            "text-center": align === "center",
-            "text-right": align === "right",
-            "text-justify": align === "justify",
-            
-            "text-foreground": color === "default",
-            "text-muted-foreground": color === "muted",
-            "text-primary": color === "primary",
-            "text-destructive": color === "destructive",
-          },
+          textVariants({ size, weight, textColor: color as VariantProps<typeof textVariants>["textColor"] }),
           className
         )}
         {...props}
@@ -46,4 +59,4 @@ const Text = React.forwardRef<HTMLParagraphElement, TextProps>(
 )
 Text.displayName = "Text"
 
-export { Text }
+export { Text, textVariants }

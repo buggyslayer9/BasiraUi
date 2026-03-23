@@ -1,117 +1,80 @@
 "use client"
 
 import * as React from "react"
-import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { X } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 
-export const DrawerRoot = DialogPrimitive.Root
-
-export const DrawerTrigger = DialogPrimitive.Trigger
-
-export const DrawerPortal = DialogPrimitive.Portal
-
-export const DrawerClose = DialogPrimitive.Close
-
-export const DrawerOverlay = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
-    ref={ref}
-    className={cn(
-      "fixed inset-0 z-50 bg-background/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-      className
-    )}
-    {...props}
-  />
-))
-DrawerOverlay.displayName = DialogPrimitive.Overlay.displayName
-
-interface DrawerContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
-  position?: "left" | "right" | "top" | "bottom"
+interface DrawerProps {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  side?: "left" | "right"
+  children: React.ReactNode
 }
 
-export const DrawerContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  DrawerContentProps
->(({ className, children, position = "right", ...props }, ref) => {
-  const positionClasses = {
-    left: "inset-y-0 left-0 h-full w-3/4 max-w-sm border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
-    right: "inset-y-0 right-0 h-full w-3/4 max-w-sm border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
-    top: "inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
-    bottom: "inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
-  }
+function Drawer({ open, onOpenChange, side = "right", children }: DrawerProps) {
+  if (!open) return null
+
+  const sideClasses = side === "right"
+    ? "right-0 rounded-l-3xl"
+    : "left-0 rounded-r-3xl"
+
+  const slideAnimation = side === "right"
+    ? "duo-slide-right"
+    : "duo-slide-right"
 
   return (
-    <DrawerPortal>
-      <DrawerOverlay />
-      <DialogPrimitive.Content
-        ref={ref}
+    <div className="fixed inset-0 z-50 flex">
+      <div
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+        style={{ animation: "duo-fade-in 0.2s ease-out" }}
+        onClick={() => onOpenChange?.(false)}
+      />
+      <div
         className={cn(
-          "fixed z-50 gap-4 bg-background p-6 shadow-lg transition ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
-          positionClasses[position],
-          className
+          "fixed top-0 bottom-0 z-50 w-full max-w-sm bg-background border-2 border-border shadow-xl",
+          sideClasses
         )}
-        {...props}
+        style={{ animation: `${slideAnimation} 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)` }}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
-      </DialogPrimitive.Content>
-    </DrawerPortal>
+      </div>
+    </div>
   )
-})
-DrawerContent.displayName = DialogPrimitive.Content.displayName
+}
 
-export const DrawerHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
+const DrawerContent = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
   <div
-    className={cn("flex flex-col space-y-2 text-center sm:text-left", className)}
+    ref={ref}
+    className={cn("flex flex-col h-full p-6", className)}
     {...props}
   />
-)
+))
+DrawerContent.displayName = "DrawerContent"
+
+const DrawerHeader = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => (
+  <div
+    ref={ref}
+    className={cn("flex flex-col space-y-2 mb-6 pb-4 border-b-2 border-border", className)}
+    {...props}
+  />
+))
 DrawerHeader.displayName = "DrawerHeader"
 
-export const DrawerFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-      className
-    )}
-    {...props}
-  />
-)
-DrawerFooter.displayName = "DrawerFooter"
-
-export const DrawerTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+const DrawerTitle = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
+  <h2
     ref={ref}
-    className={cn("text-lg font-semibold text-foreground", className)}
+    className={cn("text-xl font-extrabold text-foreground", className)}
     {...props}
   />
 ))
-DrawerTitle.displayName = DialogPrimitive.Title.displayName
+DrawerTitle.displayName = "DrawerTitle"
 
-export const DrawerDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
-    {...props}
-  />
-))
-DrawerDescription.displayName = DialogPrimitive.Description.displayName
+export { Drawer, DrawerContent, DrawerHeader, DrawerTitle }

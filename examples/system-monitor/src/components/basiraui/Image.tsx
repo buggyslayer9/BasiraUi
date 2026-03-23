@@ -1,8 +1,7 @@
 import * as React from "react"
-import NextImage, { ImageProps as NextImageProps } from "next/image"
 import { cn } from "@/lib/utils"
 
-export interface ImageProps extends NextImageProps {
+export interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackSrc?: string
 }
 
@@ -12,8 +11,8 @@ export const Image = React.forwardRef<HTMLImageElement, ImageProps>(
 
     return (
       <div className={cn("relative overflow-hidden rounded-md", className)}>
-        <NextImage
-          ref={ref as any}
+        <img
+          ref={ref}
           src={error && fallbackSrc ? fallbackSrc : src}
           alt={alt}
           onError={() => setError(true)}

@@ -40,6 +40,19 @@ export class WindowManager extends EventEmitter {
       alwaysOnTop: options.alwaysOnTop ?? false,
       decorations: options.decorations ?? true,
       transparent: options.transparent ?? false,
+      
+      // OS-specific enhancements (Phase 9)
+      windows: {
+        mica: options.windows?.mica ?? false,
+        acrylic: options.windows?.acrylic ?? false,
+      },
+      macOS: {
+        titleBarStyle: options.macOS?.titleBarStyle ?? "default", // hidden, hiddenInset, transparent
+        trafficLightPosition: options.macOS?.trafficLightPosition ?? null, // {x, y}
+      },
+      linux: {
+        gtkTheme: options.linux?.gtkTheme ?? null,
+      }
     });
 
     this.#windows.set(id, handle);

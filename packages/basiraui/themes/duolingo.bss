@@ -1,0 +1,140 @@
+// BasiraUI Default Theme — Duolingo Style
+// This is the default .bss theme that ships with BasiraUI.
+
+@vars {
+  --primary: #58CC02;
+  --primary-shadow: #46a302;
+  --primary-hover: #61E002;
+  --secondary: #1CB0F6;
+  --secondary-shadow: #1899D6;
+  --destructive: #FF4B4B;
+  --destructive-shadow: #EA2B2B;
+  --gold: #FFC800;
+  --gold-shadow: #E5B400;
+  --purple: #CE82FF;
+  --purple-shadow: #B366E2;
+  --surface: #ffffff;
+  --surface-raised: #f7f7f7;
+  --text: #3c3c3c;
+  --text-muted: #afafaf;
+  --border: #e5e5e5;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  --font: "Nunito", "DIN Rounded", system-ui, sans-serif;
+}
+
+Button {
+  background: var(--primary);
+  color: #ffffff;
+  border-radius: var(--radius);
+  border-bottom: 4px solid var(--primary-shadow);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 12px 24px;
+  font-size: 14px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+Button:hover {
+  background: var(--primary-hover);
+}
+
+Button:active {
+  border-bottom-width: 0;
+  transform: translateY(4px);
+}
+
+Card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+}
+
+Card:hover {
+  border-bottom-width: 6px;
+  transform: translateY(-2px);
+}
+
+Input {
+  background: var(--surface-raised);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text);
+  transition: all 0.2s ease;
+}
+
+Input:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 4px rgba(28, 176, 246, 0.2);
+  background: var(--surface);
+}
+
+Badge {
+  background: var(--primary);
+  color: #ffffff;
+  border-radius: var(--radius-full);
+  border-bottom: 2px solid var(--primary-shadow);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+Switch {
+  background: var(--border);
+  border-radius: var(--radius-full);
+  border-bottom: 2px solid #d0d0d0;
+  width: 56px;
+  height: 32px;
+  transition: all 0.2s ease;
+}
+
+Progress {
+  background: var(--border);
+  border-radius: var(--radius-full);
+  height: 20px;
+}
+
+Checkbox {
+  border: 2px solid var(--border);
+  border-bottom-width: 3px;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  transition: all 0.15s ease;
+}
+
+Tooltip {
+  background: var(--text);
+  color: #ffffff;
+  border-radius: 12px;
+  border-bottom: 2px solid #2a2a2a;
+  padding: 10px 16px;
+  font-weight: 700;
+}
+
+@animation bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@animation pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@animation push {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(4px); }
+}

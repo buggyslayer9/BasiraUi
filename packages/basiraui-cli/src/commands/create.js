@@ -96,10 +96,10 @@ export async function createCommand(appName, options) {
 // ── Template generators ─────────────────────────────────────────────────────
 
 function generateBlankTemplate(appName, lang) {
-  const isTS = lang === "javascript"; // JS projects use TypeScript by default
+  const isTS = lang === "javascript";
   const ext = isTS ? "tsx" : "jsx";
 
-  return {
+  const files = {
     "package.json": JSON.stringify(
       {
         name: appName,
@@ -129,13 +129,37 @@ export default function App() {
   const [count, setCount] = useState(0);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-6 bg-background text-foreground">
-      <h1 className="text-4xl font-bold">Welcome to ${appName} 🚀</h1>
-      <p className="text-muted-foreground">Built with BasiraUI</p>
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: '100vh',
+      gap: '24px',
+      fontFamily: "'Nunito', sans-serif",
+    }}>
+      <h1 style={{ fontSize: '2.5rem', fontWeight: 900, color: '#3c3c3c' }}>
+        Welcome to ${appName} 🚀
+      </h1>
+      <p style={{ color: '#afafaf', fontWeight: 600 }}>Built with BasiraUI</p>
 
       <button
-        className="px-6 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition"
         onClick={() => setCount(c => c + 1)}
+        style={{
+          background: '#58CC02',
+          color: '#ffffff',
+          border: 'none',
+          borderBottom: '4px solid #46a302',
+          borderRadius: '16px',
+          padding: '12px 32px',
+          fontSize: '14px',
+          fontWeight: 800,
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          cursor: 'pointer',
+          transition: 'all 0.15s ease',
+          fontFamily: "'Nunito', sans-serif",
+        }}
       >
         Count: {count}
       </button>
@@ -149,11 +173,12 @@ export default function App() {
 // This file runs in the backend (Node.js) process.
 // Register IPC handlers here.
 
-console.log('[backend] App started');
+console.log('[backend] ${appName} started');
 `,
 
     "basiraui.config.ts": `export default {
   appName: "${appName}",
+  theme: "./themes/app.bss",
   window: {
     title: "${appName}",
     width: 1024,
@@ -167,6 +192,62 @@ console.log('[backend] App started');
     clipboard: { read: true, write: true },
   },
 };
+`,
+
+    // Default .bss theme file
+    "themes/app.bss": `// ${appName} — Theme File
+// Customize your app's styling here.
+// Docs: https://docs.basiraui.dev/styling/bss
+
+@vars {
+  --primary: #58CC02;
+  --primary-shadow: #46a302;
+  --secondary: #1CB0F6;
+  --surface: #ffffff;
+  --text: #3c3c3c;
+  --text-muted: #afafaf;
+  --border: #e5e5e5;
+  --radius: 16px;
+  --font: "Nunito", sans-serif;
+}
+
+Button {
+  background: var(--primary);
+  color: #ffffff;
+  border-radius: var(--radius);
+  border-bottom: 4px solid var(--primary-shadow);
+  font-weight: 800;
+  text-transform: uppercase;
+  transition: all 0.15s ease;
+}
+
+Button:hover {
+  opacity: 0.9;
+}
+
+Button:active {
+  border-bottom-width: 0;
+  transform: translateY(4px);
+}
+
+Card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius);
+}
+
+Input {
+  background: #f7f7f7;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+
+Input:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 4px rgba(28, 176, 246, 0.2);
+}
 `,
 
     ".gitignore": `node_modules/
@@ -191,6 +272,94 @@ basiraui dev
 basiraui build
 basiraui package
 \`\`\`
+
+## Customize Style
+
+Edit \`themes/app.bss\` to customize your app's look and feel.
 `,
   };
+
+  // Add language-specific backend files
+  if (lang === "python") {
+    files["backend/app.py"] = `"""
+${appName} — Python Backend
+"""
+import basiraui
+
+app = basiraui.App("${appName}")
+
+@app.ipc.handle("get-data")
+async def get_data():
+    return {"message": "Hello from Python!"}
+
+@app.ipc.handle("process")
+async def process(payload):
+    # Your Python logic here
+    return {"result": "processed", "input": payload}
+
+if __name__ == "__main__":
+    app.run(entry="./dist/index.html")
+`;
+  } else if (lang === "rust") {
+    files["backend/src/main.rs"] = `use basiraui::prelude::*;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let mut app = App::builder("${appName}")
+        .window(WindowConfig::default().title("${appName}"))
+        .theme("./themes/app.bss")
+        .entry("./dist/index.html")
+        .build()?;
+
+    app.ipc().handle("get-data", |_args| {
+        Ok(serde_json::json!({"message": "Hello from Rust!"}))
+    });
+
+    app.run().await
+}
+`;
+    files["backend/Cargo.toml"] = `[package]
+name = "${appName}"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+basiraui = "0.1"
+tokio = { version = "1", features = ["full"] }
+serde_json = "1"
+`;
+  } else if (lang === "c") {
+    files["backend/main.c"] = `#include <basiraui.h>
+#include <stdio.h>
+#include <string.h>
+
+static int handle_get_data(
+    const char* args_json, size_t args_len,
+    void* user_data,
+    char** result_json, size_t* result_len
+) {
+    const char* response = "{\\"message\\": \\"Hello from C!\\"}";
+    *result_len = strlen(response);
+    *result_json = (char*)malloc(*result_len + 1);
+    strcpy(*result_json, response);
+    return 0;
+}
+
+int main(void) {
+    basiraui_app_t* app;
+    basiraui_config_t cfg = basiraui_config_default();
+    cfg.app_name = "${appName}";
+    cfg.entry = "./dist/index.html";
+    cfg.theme = "./themes/app.bss";
+
+    basiraui_init(&app, &cfg);
+    basiraui_ipc_handle(app, "get-data", handle_get_data, NULL);
+    basiraui_run(app);
+    basiraui_destroy(app);
+    return 0;
+}
+`;
+  }
+
+  return files;
 }
